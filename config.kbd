@@ -1,0 +1,47 @@
+;; ==== kanata config: cross-platform (Linux/Windows), Türkçe klavye, serçe-dostu ====
+;; caps: tap->esc, hold->lctl (eager activation, ctrl+t ctrl+w gibi ardışık chord'lar
+;;       caps'ten eli kaldırmadan çalışır çünkü tap-hold-press interrupt anında hold'u tetikler)
+;; ralt tap->bırak: 800ms içinde e/r/t/d/f/g/v/c/j/k/w basılırsa sembol layer'dan sembol çıkar
+;; sadece SOL EL, index+orta parmak (sağ el AltGr'ye gittiği için çakışma olmasın diye):
+;;   f=- d=_ (home, en kolay, en sık semboller) | r=* e=? (üst satır) | v=\ c=| (alt satır)
+;;   g=~ w=" (home-yan/alt-yan, en zor grup) — j/k'ye de g/t'nin kopyası kondu (j=~ k=`),
+;;   deneme icin, hangisi (g/t mi j/k mi) daha iyi hissettiriyor zamanla karar verilecek
+;; ralt basılı tutup bu tuşlara basarsan (chord) da aynı sembolü verir — hold action
+;; hem gerçek RAlt'ı hem sym layer'ı aynı anda açar (multi), o yüzden ralt+4 gibi
+;; sym-layer'da tanımsız tuşlar ham geçer + gerçek RAlt basılı olur -> AltGr+4=$ bozulmaz
+;; (unicode ...) kullanılıyor çünkü S-8/\/S-\/grv gibi US-keycode isimleri Türkçe Q
+;; layout'unda OS tarafından farklı karaktere çevriliyor (test: (*,;é" çıkmıştı) — unicode
+;; action layout'tan bağımsız doğrudan karakteri gönderir.
+
+(defcfg
+  process-unmapped-keys yes
+  danger-enable-cmd no
+  windows-altgr add-lctl-release ;; Windows'ta ralt fantom-lctl sorununu giderir; Linux'ta yok sayılır
+)
+
+(defvar
+  tap-time 200
+  hold-time 200
+  os-timeout 800
+)
+
+(defsrc
+  caps ralt e r t d f g v c j k w
+)
+
+(defalias
+  cap  (tap-hold-press $tap-time $hold-time esc lctl)
+  ;; tap: sembol layer one-shot açar. hold: gerçek AltGr gönderir (Türkçe klavyede
+  ;; AltGr+4=$ AltGr+3=# gibi kombolar bozulmasın diye — ralt'ı tamamen yutup sadece
+  ;; layer tetikleyicisi yapan eski hali bunları kırıyordu).
+  osym (tap-hold-press $tap-time $hold-time (one-shot $os-timeout (layer-while-held sym)) (multi ralt (layer-while-held sym)))
+)
+
+(deflayer base
+  @cap @osym e  r  t  d  f  g  v  c  j  k  w
+)
+
+(deflayer sym
+  _    _
+  (unicode ?) (unicode *) (unicode `) (unicode _) (unicode -) (unicode ~) (unicode \) (unicode |) (unicode ~) (unicode `) (unicode U+0022)
+)

@@ -1,0 +1,1 @@
+d:ralt t:5 u:ralt t:900 d:a t:5 u:a t:50

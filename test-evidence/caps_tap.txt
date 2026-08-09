@@ -1,0 +1,1 @@
+d:caps t:5 u:caps t:50
