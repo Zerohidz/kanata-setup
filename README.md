@@ -76,8 +76,22 @@ keyd'i geçici durdur, `kanata`'yı kapatınca `sudo systemctl start keyd` ile g
   `f`=`-` `d`=`_` (home satır, en kolay) → `r`=`*` `e`=`?` (üst satır) → `v`=`\` `c`=`|`
   (alt satır) → `g`=`~` `w`=`"` (home-yan/üst-yan, en zor). `j`/`k` sağ elde `g`/`t`'nin kopyası
   (deneme için, hangisi daha iyi hissettiriyor zamanla karar verilecek — `j`=`~` `k`=`` ` ``).
-  `"` gibi kanata parser'ın string delimiter'ıyla çakışan karakterler için `(unicode c)` yerine
-  hex notasyon kullanılıyor: `(unicode U+0022)`.
+  `s`=`(` `a`=`)` (parantez çifti, kod yazarken en sık kullanılan semboller arasında, home-row'da
+  boş kalan yüzük/serçe parmağa bitişik tuş oldukları için atandı).
+  `"` `(` `)` gibi kanata parser'ın kendi syntax'ıyla çakışan karakterler için `(unicode c)`
+  yerine hex notasyon kullanılıyor: `(unicode U+0022)`, `(unicode U+0028)`, `(unicode U+0029)`.
+- **Türkçe klavyenin kendi AltGr kombolarının bozulmaması**: `ralt`'ı `defsrc`'e alıp yeniden
+  tanımlamak, listelenmeyen HER AltGr kombosunu kırar (rakamlar dışında `q`=`@`, `-`=`*`(fiziksel
+  tuş), `[`=`ü`, `,` gibi tuşlar da). Bunlar sym layer'da `(multi ralt X)` ile tek tek explicit
+  korunuyor — yeni bir AltGr kombosu bozulursa aynı deseni uygulayıp o tuşu da `defsrc`'e +
+  `(multi ralt X)` olarak sym layer'a eklemek gerekir.
+- **kitty terminalinde unicode giriş**: sembol tuşları basılırken (tap veya chord fark etmez)
+  ASLA gerçek RAlt gönderilmiyor — Linux'ta `unicode` action Ctrl+Shift+U simüle ediyor,
+  RAlt aynı anda basılı kalırsa bu enjekte edilen tuşlar AltGr katmanından geçip bozuluyor
+  (kitty'de "emoji picker gibi bir şey anlık görünüp kayboluyor" olarak görünüyordu). AltGr+rakam
+  kombosu (`4`=`$` gibi) için rakamlar ayrıca `defsrc`'e eklenip sym layer'da `(multi ralt N)`
+  olarak tanımlandı — gerçek RAlt sadece rakam basıldığında gönderiliyor. Detay:
+  `test-evidence/RESULTS.md` bölüm 11.
   Kendi sembollerini değiştirmek istersen `deflayer sym` satırındaki `(unicode X)`
   parantezlerinin içini değiştir. **Sakın `S-8`, `\`, `S-\` gibi US-keycode isimlerine dönme** —
   Türkçe Q layout'unda bunlar OS tarafından farklı karaktere çevriliyor (bkz.

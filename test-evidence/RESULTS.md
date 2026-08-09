@@ -237,6 +237,77 @@ out:↑W
 ```
 Üçü de doğru.
 
+## 11. kitty'de "emoji picker gibi bir şey anlık görünüp kayboluyor" bug'ı — kök neden ve fix
+
+Kullanıcı kitty terminalinde ralt basılı tutup sembol tuşuna basınca (chord, örn. AltGr+f) bir
+overlay'in anlık görünüp kaybolduğunu bildirdi; tap ile sorun yoktu. Araştırma
+(`docs/config.adoc` + kovidgoyal/kitty#7089): kanata Linux'ta `unicode` action için **Ctrl+Shift+U**
+(IBus/kitty'nin kendi unicode-giriş yöntemi) simüle ediyor. Bizim chord tasarımımızda hold action
+`(multi ralt (layer-while-held sym))` idi — sembol basılırken gerçek RAlt de fiilen basılı
+kalıyordu. Kanata Ctrl+Shift+U + hex rakamları + Enter'ı art arda gönderirken, RAlt hâlâ basılı
+olduğu için bu rakam tuşları da AltGr katmanından geçip yanlış karaktere dönüşüyordu — unicode-giriş
+overlay'i beklediğini alamayınca iptal oluyordu (flash-vanish). Tap'te ralt hiç basılı tutulmadığı
+için sorun yoktu. **Kök neden: unicode enjeksiyonu sırasında gerçek bir modifier tuşun (RAlt) da
+basılı tutulması.**
+
+**Fix:** `osym`'in hold action'ından `ralt`'ı tamamen çıkardım (artık tap ile hold aynı
+`layer-while-held sym`'i açıyor, ikisi de RAlt'sız). AltGr+rakam kombosu (4=$ gibi) için rakamlar
+(`1`-`0`) `defsrc`'e eklenip sym layer'da `(multi ralt N)` olarak tanımlandı — sadece rakam
+basıldığında, sadece o an için gerçek RAlt gönderiliyor, sembol harflerinde asla.
+
+Chord `d:ralt t:10 d:f u:f t:10 u:ralt` (RAlt event'i OLMADAN sadece unicode `-` beklenir):
+```
+outU:-
+```
+(Önceki versiyonda burada `out:↓RAlt ... out:↑RAlt` de vardı, şimdi tamamen yok — fix'in kanıtı.)
+
+Chord `d:ralt t:10 d:4 u:4 t:10 u:ralt` (gerçek AltGr+4 hâlâ çalışmalı):
+```
+out:↓RAlt
+out:↓Kb4
+out:↑RAlt
+out:↑Kb4
+```
+Ralt olmadan düz `4` (AltGr yok, sade rakam beklenir):
+```
+out:↓Kb4
+out:↑Kb4
+```
+Tüm sembol harfleri (e r t d f g v c j k w) chord modunda tekrar test edildi — hepsi doğru
+unicode çıktı verdi, hiçbirinde RAlt event'i yok. Doğru.
+
+## 12. `q`/`-`/`[`/`,` AltGr passthrough + `s`/`a` parantez
+
+**Bulunan yeni regresyon:** `ralt`'ın hold action'ından gerçek RAlt'ı tamamen kaldırınca (bölüm
+11'deki fix), sadece rakamlar değil, Türkçe klavyenin TÜM diğer AltGr kombolarının bozulduğu
+ortaya çıktı — kullanıcı `AltGr+q` (normalde `@`) çalışmadığını fark etti. Kök neden aynı:
+`ralt` `defsrc`'e alınıp yeniden tanımlandığı için, listelenmeyen hiçbir tuş artık gerçek RAlt
+görmüyor. **Fix:** rakamlarla aynı desen — `q` (`@`), `-` (fiziksel "*" tuşu), `[` (`ü`), `,`
+tuşları da `defsrc`'e eklenip sym layer'da `(multi ralt X)` olarak explicit korundu.
+
+**Ek:** home-row'da boş kalan `s`/`a` tuşlarına parantez atandı: `s`=`(` `a`=`)` (hex notasyon,
+`(`/`)` kanata'nın kendi syntax'ıyla çakışıyor: `(unicode U+0028)` / `(unicode U+0029)`).
+
+Chord `s`/`a` (parantez beklenir):
+```
+outU:(
+outU:)
+```
+Chord `q`/`-`/`[`/`,` (gerçek AltGr passthrough beklenir, dört ayrı test):
+```
+out:↓RAlt  out:↓Q       out:↑RAlt  out:↑Q
+out:↓RAlt  out:↓Minus   out:↑RAlt  out:↑Minus
+out:↓RAlt  out:↓LBracket out:↑RAlt out:↑LBracket
+out:↓RAlt  out:↓Comma   out:↑RAlt  out:↑Comma
+```
+Ralt olmadan düz `s a q - [ ,` (hiçbiri etkilenmemeli):
+```
+out:↓S out:↑S  out:↓A out:↑A  out:↓Q out:↑Q  out:↓Minus out:↑Minus
+out:↓LBracket out:↑LBracket  out:↓Comma out:↑Comma
+```
+Regresyon: caps chord (bölüm 1), caps tap, caps hold-alone tekrar çalıştırıldı — hepsi hâlâ
+doğru. Tüm testler geçti.
+
 ## Doğrulama komutu (tekrar çalıştırmak için)
 
 ```bash

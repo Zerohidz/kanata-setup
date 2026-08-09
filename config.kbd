@@ -1,17 +1,29 @@
 ;; ==== kanata config: cross-platform (Linux/Windows), Türkçe klavye, serçe-dostu ====
 ;; caps: tap->esc, hold->lctl (eager activation, ctrl+t ctrl+w gibi ardışık chord'lar
 ;;       caps'ten eli kaldırmadan çalışır çünkü tap-hold-press interrupt anında hold'u tetikler)
-;; ralt tap->bırak: 800ms içinde e/r/t/d/f/g/v/c/j/k/w basılırsa sembol layer'dan sembol çıkar
-;; sadece SOL EL, index+orta parmak (sağ el AltGr'ye gittiği için çakışma olmasın diye):
+;; ralt tap->bırak: 800ms içinde e/r/t/d/f/g/v/c/j/k/w/s/a basılırsa sembol layer'dan sembol çıkar
+;; sadece SOL EL, index+orta+yüzük+serçe parmak (sağ el AltGr'ye gittiği için çakışma olmasın diye):
 ;;   f=- d=_ (home, en kolay, en sık semboller) | r=* e=? (üst satır) | v=\ c=| (alt satır)
-;;   g=~ w=" (home-yan/alt-yan, en zor grup) — j/k'ye de g/t'nin kopyası kondu (j=~ k=`),
+;;   g=~ w=" (home-yan/üst-yan, en zor grup) — j/k'ye de g/t'nin kopyası kondu (j=~ k=`),
 ;;   deneme icin, hangisi (g/t mi j/k mi) daha iyi hissettiriyor zamanla karar verilecek
-;; ralt basılı tutup bu tuşlara basarsan (chord) da aynı sembolü verir — hold action
-;; hem gerçek RAlt'ı hem sym layer'ı aynı anda açar (multi), o yüzden ralt+4 gibi
-;; sym-layer'da tanımsız tuşlar ham geçer + gerçek RAlt basılı olur -> AltGr+4=$ bozulmaz
+;;   s=( a=) — parantez çifti, kodda en sık kullanılan semboller arasında, boşta kalan
+;;   home-row yüzük/serçe parmağa (bitişik tuşlar, eşleşen çift için mantıklı) atandı
+;; ralt basılı tutup bu tuşlara basarsan (chord) da aynı sembolü verir.
+;; ÖNEMLİ: unicode action Linux'ta Ctrl+Shift+U simüle eder (IBus/kitty unicode-giriş).
+;; Gerçek RAlt basılıyken bu enjekte edilen tuşlar da AltGr katmanından geçtiği için
+;; kitty'de "emoji picker gibi bir şey anlık görünüp kayboluyor" hatası oluşuyordu — RAlt
+;; hâlâ basılıyken hex rakamları yanlış karaktere dönüşüp unicode-girişini bozuyordu.
+;; Fix: sembol harflerinde ASLA gerçek RAlt gönderilmiyor (sadece unicode). Gerçek RAlt
+;; SADECE aşağıdaki explicit passthrough tuşlarında (rakamlar + q/-/[/,) kullanılıyor —
+;; bunlar Türkçe klavyenin KENDİ AltGr kombolarını taşıyan fiziksel tuşlar (örn. AltGr+q=@,
+;; AltGr+4=$, AltGr+3=#), bizim sym layer'ımızla alakası yok, sadece bozulmasınlar diye
+;; korunuyorlar. `ralt`'ı defsrc'e alıp yeniden tanımlamak, listelenmeyen her AltGr kombosunu
+;; kırar — o yüzden ihtiyaç oldukça buraya yeni tuş eklemek gerekir (bkz. kanata-defsrc-
+;; takeover-bug memory notu).
 ;; (unicode ...) kullanılıyor çünkü S-8/\/S-\/grv gibi US-keycode isimleri Türkçe Q
 ;; layout'unda OS tarafından farklı karaktere çevriliyor (test: (*,;é" çıkmıştı) — unicode
-;; action layout'tan bağımsız doğrudan karakteri gönderir.
+;; action layout'tan bağımsız doğrudan karakteri gönderir. `"` `(` `)` gibi kanata'nın kendi
+;; parser syntax'ıyla çakışan karakterler için hex notasyon kullanılıyor: (unicode U+0022) vb.
 
 (defcfg
   process-unmapped-keys yes
@@ -26,22 +38,27 @@
 )
 
 (defsrc
-  caps ralt e r t d f g v c j k w
+  caps ralt e r t d f g v c j k w s a 1 2 3 4 5 6 7 8 9 0 q - [ ,
 )
 
 (defalias
   cap  (tap-hold-press $tap-time $hold-time esc lctl)
-  ;; tap: sembol layer one-shot açar. hold: gerçek AltGr gönderir (Türkçe klavyede
-  ;; AltGr+4=$ AltGr+3=# gibi kombolar bozulmasın diye — ralt'ı tamamen yutup sadece
-  ;; layer tetikleyicisi yapan eski hali bunları kırıyordu).
-  osym (tap-hold-press $tap-time $hold-time (one-shot $os-timeout (layer-while-held sym)) (multi ralt (layer-while-held sym)))
+  ;; tap ve hold ikisi de aynı layer'ı açar (one-shot vs layer-while-held) — hold artık
+  ;; gerçek RAlt'ı GLOBAL olarak göndermiyor (kitty unicode bug'ının kök nedeniydi).
+  ;; AltGr kombolarının çalışması gereken tuşlar (rakamlar, q, -, [, ,) sym layer içinde
+  ;; tek tek (multi ralt X) ile explicit korunuyor.
+  osym (tap-hold-press $tap-time $hold-time (one-shot $os-timeout (layer-while-held sym)) (layer-while-held sym))
 )
 
 (deflayer base
-  @cap @osym e  r  t  d  f  g  v  c  j  k  w
+  @cap @osym e  r  t  d  f  g  v  c  j  k  w  s  a  1 2 3 4 5 6 7 8 9 0 q - [ ,
 )
 
 (deflayer sym
   _    _
   (unicode ?) (unicode *) (unicode `) (unicode _) (unicode -) (unicode ~) (unicode \) (unicode |) (unicode ~) (unicode `) (unicode U+0022)
+  (unicode U+0028) (unicode U+0029)
+  (multi ralt 1) (multi ralt 2) (multi ralt 3) (multi ralt 4) (multi ralt 5)
+  (multi ralt 6) (multi ralt 7) (multi ralt 8) (multi ralt 9) (multi ralt 0)
+  (multi ralt q) (multi ralt -) (multi ralt [) (multi ralt ,)
 )
