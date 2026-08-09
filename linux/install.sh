@@ -16,8 +16,12 @@ if [ ! -x "$HOME/.local/bin/kanata" ]; then
   exit 1
 fi
 
-echo "keyd durduruluyor ve devre disi birakiliyor (sudo gerekiyor)..."
-sudo systemctl disable --now keyd
+if systemctl list-unit-files keyd.service &>/dev/null && systemctl list-unit-files keyd.service | grep -q keyd.service; then
+  echo "keyd durduruluyor ve devre disi birakiliyor (sudo gerekiyor)..."
+  sudo systemctl disable --now keyd
+else
+  echo "keyd zaten kurulu degil / servis yok, atlaniyor."
+fi
 
 mkdir -p "$HOME/.config/systemd/user"
 cp "$(dirname "$0")/kanata.service" "$HOME/.config/systemd/user/kanata.service"
