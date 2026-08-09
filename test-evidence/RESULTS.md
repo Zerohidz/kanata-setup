@@ -285,13 +285,15 @@ ortaya çıktı — kullanıcı `AltGr+q` (normalde `@`) çalışmadığını fa
 görmüyor. **Fix:** rakamlarla aynı desen — `q` (`@`), `-` (fiziksel "*" tuşu), `[` (`ü`), `,`
 tuşları da `defsrc`'e eklenip sym layer'da `(multi ralt X)` olarak explicit korundu.
 
-**Ek:** home-row'da boş kalan `s`/`a` tuşlarına parantez atandı: `s`=`(` `a`=`)` (hex notasyon,
-`(`/`)` kanata'nın kendi syntax'ıyla çakışıyor: `(unicode U+0028)` / `(unicode U+0029)`).
+**Ek:** home-row'da boş kalan `s`/`a` tuşlarına önce parantez atanmıştı, sonra kullanıcı vazgeçip
+onun yerine zaten var olan sembollerin bir kopyasını daha istedi: `s`=`~` `a`=`` ` `` (g/t/j/k
+ile aynı — artık `~` üç, `` ` `` üç farklı tuşta, hangisi en rahat hangi elde/parmakta karar
+verilecek zamanla).
 
-Chord `s`/`a` (parantez beklenir):
+Chord `s`/`a` (`~`/`` ` `` beklenir):
 ```
-outU:(
-outU:)
+outU:~
+outU:`
 ```
 Chord `q`/`-`/`[`/`,` (gerçek AltGr passthrough beklenir, dört ayrı test):
 ```

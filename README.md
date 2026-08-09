@@ -76,10 +76,10 @@ keyd'i geçici durdur, `kanata`'yı kapatınca `sudo systemctl start keyd` ile g
   `f`=`-` `d`=`_` (home satır, en kolay) → `r`=`*` `e`=`?` (üst satır) → `v`=`\` `c`=`|`
   (alt satır) → `g`=`~` `w`=`"` (home-yan/üst-yan, en zor). `j`/`k` sağ elde `g`/`t`'nin kopyası
   (deneme için, hangisi daha iyi hissettiriyor zamanla karar verilecek — `j`=`~` `k`=`` ` ``).
-  `s`=`(` `a`=`)` (parantez çifti, kod yazarken en sık kullanılan semboller arasında, home-row'da
-  boş kalan yüzük/serçe parmağa bitişik tuş oldukları için atandı).
-  `"` `(` `)` gibi kanata parser'ın kendi syntax'ıyla çakışan karakterler için `(unicode c)`
-  yerine hex notasyon kullanılıyor: `(unicode U+0022)`, `(unicode U+0028)`, `(unicode U+0029)`.
+  `s`=`~` `a`=`` ` `` (g/t/j/k'nin bir kopyası daha — aynı sembol artık 3 farklı tuşta,
+  hangisi en rahat hissettiriyorsa zamanla ona karar verilecek).
+  `"` gibi kanata parser'ın kendi syntax'ıyla çakışan karakterler için `(unicode c)` yerine
+  hex notasyon kullanılıyor: `(unicode U+0022)`.
 - **Türkçe klavyenin kendi AltGr kombolarının bozulmaması**: `ralt`'ı `defsrc`'e alıp yeniden
   tanımlamak, listelenmeyen HER AltGr kombosunu kırar (rakamlar dışında `q`=`@`, `-`=`*`(fiziksel
   tuş), `[`=`ü`, `,` gibi tuşlar da). Bunlar sym layer'da `(multi ralt X)` ile tek tek explicit

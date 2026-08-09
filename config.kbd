@@ -6,8 +6,7 @@
 ;;   f=- d=_ (home, en kolay, en sık semboller) | r=* e=? (üst satır) | v=\ c=| (alt satır)
 ;;   g=~ w=" (home-yan/üst-yan, en zor grup) — j/k'ye de g/t'nin kopyası kondu (j=~ k=`),
 ;;   deneme icin, hangisi (g/t mi j/k mi) daha iyi hissettiriyor zamanla karar verilecek
-;;   s=( a=) — parantez çifti, kodda en sık kullanılan semboller arasında, boşta kalan
-;;   home-row yüzük/serçe parmağa (bitişik tuşlar, eşleşen çift için mantıklı) atandı
+;;   s=~ a=` — g/t'nin (ve j/k'nin) bir kopyası daha, üç farklı tuşta aynı sembol dener
 ;; ralt basılı tutup bu tuşlara basarsan (chord) da aynı sembolü verir.
 ;; ÖNEMLİ: unicode action Linux'ta Ctrl+Shift+U simüle eder (IBus/kitty unicode-giriş).
 ;; Gerçek RAlt basılıyken bu enjekte edilen tuşlar da AltGr katmanından geçtiği için
@@ -22,8 +21,8 @@
 ;; takeover-bug memory notu).
 ;; (unicode ...) kullanılıyor çünkü S-8/\/S-\/grv gibi US-keycode isimleri Türkçe Q
 ;; layout'unda OS tarafından farklı karaktere çevriliyor (test: (*,;é" çıkmıştı) — unicode
-;; action layout'tan bağımsız doğrudan karakteri gönderir. `"` `(` `)` gibi kanata'nın kendi
-;; parser syntax'ıyla çakışan karakterler için hex notasyon kullanılıyor: (unicode U+0022) vb.
+;; action layout'tan bağımsız doğrudan karakteri gönderir. `"` gibi kanata'nın kendi parser
+;; syntax'ıyla çakışan karakterler için hex notasyon kullanılıyor: (unicode U+0022).
 
 (defcfg
   process-unmapped-keys yes
@@ -57,7 +56,7 @@
 (deflayer sym
   _    _
   (unicode ?) (unicode *) (unicode `) (unicode _) (unicode -) (unicode ~) (unicode \) (unicode |) (unicode ~) (unicode `) (unicode U+0022)
-  (unicode U+0028) (unicode U+0029)
+  (unicode ~) (unicode `)
   (multi ralt 1) (multi ralt 2) (multi ralt 3) (multi ralt 4) (multi ralt 5)
   (multi ralt 6) (multi ralt 7) (multi ralt 8) (multi ralt 9) (multi ralt 0)
   (multi ralt q) (multi ralt -) (multi ralt [) (multi ralt ,)
