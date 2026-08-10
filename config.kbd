@@ -24,6 +24,11 @@
 ;; action layout'tan bağımsız doğrudan karakteri gönderir. `"` gibi kanata'nın kendi parser
 ;; syntax'ıyla çakışan karakterler için hex notasyon kullanılıyor: (unicode U+0022).
 
+;; GEÇİCİ: yeni sym layer'a alışma sürecinde eski tuşlar kapatıldı (XX):
+;;   `-` (kanata adı, fiziksel * tuşu) -> direkt(*)/shift(?)/altgr(\) hepsi kapalı
+;;   `=` (fiziksel -/_/| tuşu, yeni eklendi) -> direkt(-)/shift(_) kapalı, altgr(|) dokunulmadı
+;; alışınca XX'leri eski haline (`-` ve `[` gibi passthrough / multi ralt -) geri çevir.
+
 (defcfg
   process-unmapped-keys yes
   danger-enable-cmd no
@@ -37,7 +42,7 @@
 )
 
 (defsrc
-  caps ralt e r t d f g v c j k w s a 1 2 3 4 5 6 7 8 9 0 q - [ ,
+  caps ralt e r t d f g v c j k w s a 1 2 3 4 5 6 7 8 9 0 q - [ , =
 )
 
 (defalias
@@ -49,8 +54,15 @@
   osym (tap-hold-press $tap-time $hold-time (one-shot $os-timeout (layer-while-held sym)) (layer-while-held sym))
 )
 
+(defalias
+  ;; çıplak/shift basış blok, ama Ctrl basılıyken gerçek tuş geçsin (kitty/nvim zoom
+  ;; kısayolları ctrl+*/ctrl+- kırılmasın diye)
+  star-blk (fork XX - (lctl rctl))
+  dash-blk (fork XX = (lctl rctl))
+)
+
 (deflayer base
-  @cap @osym e  r  t  d  f  g  v  c  j  k  w  s  a  1 2 3 4 5 6 7 8 9 0 q - [ ,
+  @cap @osym e  r  t  d  f  g  v  c  j  k  w  s  a  1 2 3 4 5 6 7 8 9 0 q @star-blk [ , @dash-blk
 )
 
 (deflayer sym
@@ -59,5 +71,5 @@
   (unicode ~) (unicode `)
   (multi ralt 1) (multi ralt 2) (multi ralt 3) (multi ralt 4) (multi ralt 5)
   (multi ralt 6) (multi ralt 7) (multi ralt 8) (multi ralt 9) (multi ralt 0)
-  (multi ralt q) (multi ralt -) (multi ralt [) (multi ralt ,)
+  (multi ralt q) XX (multi ralt [) (multi ralt ,) _
 )
