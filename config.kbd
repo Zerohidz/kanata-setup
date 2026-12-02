@@ -1,10 +1,11 @@
 ;; ==== kanata config: cross-platform (Linux/Windows), Türkçe klavye, serçe-dostu ====
 ;; caps: tap->esc, hold->lctl (eager activation, ctrl+t ctrl+w gibi ardışık chord'lar
 ;;       caps'ten eli kaldırmadan çalışır çünkü tap-hold-press interrupt anında hold'u tetikler)
-;; ralt tap->bırak: 800ms içinde e/r/t/d/f/g/v/c/j/k/w/s/a basılırsa sembol layer'dan sembol çıkar
+;; ralt tap->bırak: 800ms içinde e/r/t/d/f/g/v/c/j/k/w/s/a/b basılırsa sembol layer'dan sembol çıkar
 ;; sadece SOL EL, index+orta+yüzük+serçe parmak (sağ el AltGr'ye gittiği için çakışma olmasın diye):
 ;;   f=- d=_ (home, en kolay, en sık semboller) | r=* e=? (üst satır) | v=\ c=| (alt satır)
-;;   g=~ w=" (home-yan/üst-yan, en zor grup) — j/k'ye de g/t'nin kopyası kondu (j=~ k=`),
+;;   g=> b=< (alt satır, g sağ elin ring/pinky'sinin bir alt sırası, b thumb-yani)
+;;   w=" (home-yan/üst-yan, en zor grup) — j/k'ye de g/t'nin ESKİ kopyası kondu (j=~ k=`),
 ;;   deneme icin, hangisi (g/t mi j/k mi) daha iyi hissettiriyor zamanla karar verilecek
 ;;   s=~ a=` — g/t'nin (ve j/k'nin) bir kopyası daha, üç farklı tuşta aynı sembol dener
 ;; ralt basılı tutup bu tuşlara basarsan (chord) da aynı sembolü verir.
@@ -42,7 +43,7 @@
 )
 
 (defsrc
-  caps ralt e r t d f g v c j k w s a 1 2 3 4 5 6 7 8 9 0 q - [ , =
+  caps ralt e r t d f g v c j k w s a 1 2 3 4 5 6 7 8 9 0 q - [ , = b rctl lalt lmet h l
 )
 
 (defalias
@@ -59,17 +60,29 @@
   ;; kısayolları ctrl+*/ctrl+- kırılmasın diye)
   star-blk (fork XX - (lctl rctl))
   dash-blk (fork XX = (lctl rctl))
+  ;; Alt (lalt↔lmet takasından sonra OS'in Alt gördüğü tuş = fiziksel Win) basılıyken
+  ;; h/j/k/l ok tuşu. Alt da gerçekten basılı kalır (diğer Alt kısayolları bozulmasın);
+  ;; ok tuşları gönderilirken sadece lalt bırakılır, Shift/Ctrl korunur (Alt+Shift+h = seçim).
+  alt  (multi lalt (layer-while-held nav))
+  nl   (unmod (lalt) left)
+  nd   (unmod (lalt) down)
+  nu   (unmod (lalt) up)
+  nr   (unmod (lalt) right)
 )
 
 (deflayer base
-  @cap @osym e  r  t  d  f  g  v  c  j  k  w  s  a  1 2 3 4 5 6 7 8 9 0 q @star-blk [ , @dash-blk
+  @cap @osym e  r  t  d  f  g  v  c  j  k  w  s  a  1 2 3 4 5 6 7 8 9 0 q @star-blk [ , @dash-blk b rmet lmet @alt h l
 )
 
 (deflayer sym
   _    _
-  (unicode ?) (unicode *) (unicode `) (unicode _) (unicode -) (unicode ~) (unicode \) (unicode |) (unicode ~) (unicode `) (unicode U+0022)
+  (unicode ?) (unicode *) (unicode `) (unicode _) (unicode -) (unicode >) (unicode \) (unicode |) (unicode ~) (unicode `) (unicode U+0022)
   (unicode ~) (unicode `)
   (multi ralt 1) (multi ralt 2) (multi ralt 3) (multi ralt 4) (multi ralt 5)
   (multi ralt 6) (multi ralt 7) (multi ralt 8) (multi ralt 9) (multi ralt 0)
-  (multi ralt q) XX (multi ralt [) (multi ralt ,) _
+  (multi ralt q) XX (multi ralt [) (multi ralt ,) _ (unicode <) _ _ _ _ _
+)
+
+(deflayer nav
+  _ _ _ _ _ _ _ _ _ _ @nd @nu _ _ _  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ @nl @nr
 )
