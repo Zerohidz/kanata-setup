@@ -2,6 +2,11 @@
 # baslamasi icin Task Scheduler görevi olusturur.
 # Calistir: PowerShell'i normal kullanici olarak ac, bu scripti calistir.
 #   powershell -ExecutionPolicy Bypass -File install-kanata.ps1
+#   ... install-kanata.ps1 -LinkConfig   # config.kbd kopyalanmaz, repodaki dosyadan okunur
+#                                        # (git pull ile guncellenir; repo klasoru silinmemeli).
+#                                        # ~/.dotfiles/install.ps1 bu sekilde cagirir.
+
+param([switch]$LinkConfig)
 
 $ErrorActionPreference = "Stop"
 
@@ -19,13 +24,18 @@ Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
 # winIOv2 = varsayilan low-level-hook modu, surucu kurulumu gerektirmez (Interception degil).
 # cmd_allowed OLMAYAN surumu kullan (config.kbd zaten danger-enable-cmd no diyor).
 Copy-Item (Join-Path $extractDir "kanata_windows_gui_winIOv2_x64.exe") (Join-Path $installDir "kanata.exe") -Force
-Copy-Item (Join-Path $PSScriptRoot "..\config.kbd") (Join-Path $installDir "config.kbd") -Force
+if ($LinkConfig) {
+  $cfg = (Resolve-Path (Join-Path $PSScriptRoot "..\config.kbd")).Path
+} else {
+  $cfg = Join-Path $installDir "config.kbd"
+  Copy-Item (Join-Path $PSScriptRoot "..\config.kbd") $cfg -Force
+}
 Remove-Item $zipPath, $extractDir -Recurse -Force
 
 # Oturum acilinca sessizce (pencere gostermeden) baslatan Task Scheduler gorevi.
 $taskName = "kanata"
 $action = New-ScheduledTaskAction -Execute (Join-Path $installDir "kanata.exe") `
-  -Argument "--cfg `"$installDir\config.kbd`" --nodelay --no-wait" `
+  -Argument "--cfg `"$cfg`" --nodelay --no-wait" `
   -WorkingDirectory $installDir
 $trigger = New-ScheduledTaskTrigger -AtLogOn
 $settings = New-ScheduledTaskSettingsSet -Hidden -ExecutionTimeLimit ([TimeSpan]::Zero)
@@ -36,7 +46,7 @@ $settings = New-ScheduledTaskSettingsSet -Hidden -ExecutionTimeLimit ([TimeSpan]
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger `
   -Settings $settings -Force | Out-Null
 
-Write-Host "Kuruldu: $installDir\kanata.exe"
+Write-Host "Kuruldu: $installDir\kanata.exe (config: $cfg)"
 Write-Host "Simdi baslatmak icin: Start-ScheduledTask -TaskName kanata"
 Write-Host "Oturum acildikca otomatik baslayacak. Kaldirmak icin:"
 Write-Host "  Unregister-ScheduledTask -TaskName kanata -Confirm:`$false"
